@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxy Picker</title>
+<meta name="description" content="Answer 3 quick questions and get a proxy pick that fits your job and your budget.">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #FFF7E8;
+    color: #22252D;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { text-align: center; padding: 28px 12px 8px; }
+  header .mark {
+    display: inline-block; background: #E8590C; color: #fff;
+    font-weight: 800; font-size: 13px; letter-spacing: 2px;
+    padding: 6px 12px; border-radius: 999px; text-transform: uppercase;
+  }
+  h1 { font-size: 44px; line-height: 1.05; margin: 16px 0 8px; color: #1B1E26; }
+  .tagline { font-size: 19px; color: #4A4F5A; max-width: 560px; margin: 0 auto; }
+  .notice {
+    background: #FFF1D6; border: 2px solid #F2B705; border-radius: 12px;
+    padding: 12px 16px; margin: 24px 0; font-size: 15px;
+  }
+  .notice strong { color: #7A4A00; }
+  section.card {
+    background: #fff; border: 1px solid #EDE3CE; border-radius: 16px;
+    padding: 22px; margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(60, 40, 0, 0.06);
+  }
+  h2 { font-size: 22px; margin: 0 0 6px; }
+  .hint { color: #5A606C; margin: 0 0 16px; font-size: 15px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .opt {
+    display: block; border: 2px solid #E3DCC8; border-radius: 12px;
+    padding: 14px; cursor: pointer; background: #FFFCF5;
+  }
+  .opt:hover { border-color: #E8590C; }
+  .opt input { accent-color: #E8590C; margin-right: 8px; }
+  .opt b { font-size: 16px; display: block; }
+  .opt span { font-size: 14px; color: #5A606C; display: block; margin-top: 2px; }
+  .opt:has(input:checked) { border-color: #E8590C; background: #FFF0E4; }
+  .btn {
+    display: inline-block; border: none; cursor: pointer;
+    background: #E8590C; color: #fff; font-size: 18px; font-weight: 700;
+    padding: 14px 28px; border-radius: 12px; margin-top: 8px;
+  }
+  .btn:hover { background: #C94807; }
+  .btn.secondary { background: #0F766E; }
+  .btn.secondary:hover { background: #0B5E57; }
+  .btn.ghost { background: #fff; color: #22252D; border: 2px solid #D8D2BE; }
+  .center { text-align: center; }
+  #result { display: none; }
+  .pick {
+    background: #0F766E; color: #fff; border-radius: 14px; padding: 22px; margin-bottom: 16px;
+  }
+  .pick h3 { margin: 0 0 4px; font-size: 26px; }
+  .pick .price { font-size: 17px; font-weight: 700; color: #FFE8A3; }
+  .pick p { margin: 8px 0; }
+  .why { background: #FFF7E8; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .why h3 { margin: 0 0 6px; font-size: 17px; }
+  .why p { margin: 4px 0; }
+  .provider {
+    border: 1px solid #E3DCC8; border-radius: 12px; padding: 16px; margin: 12px 0; background: #FFFCF5;
+  }
+  .provider h4 { margin: 0 0 2px; font-size: 18px; }
+  .provider .pprice { font-weight: 700; color: #0F766E; font-size: 15px; }
+  .provider p { margin: 6px 0 0; }
+  .tag {
+    display: inline-block; background: #E8F5F3; color: #0F766E; font-size: 12px;
+    font-weight: 700; padding: 2px 8px; border-radius: 999px; margin: 4px 4px 0 0;
+  }
+  .est { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .est label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 4px; }
+  .est select, .est input {
+    width: 100%; padding: 12px; font-size: 16px; border: 2px solid #D8D2BE;
+    border-radius: 10px; background: #fff; color: #22252D;
+  }
+  .estout {
+    background: #E8F5F3; border-radius: 12px; padding: 16px; margin-top: 14px;
+    font-size: 18px; display: none;
+  }
+  .estout strong { color: #0F766E; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #EDE3CE; vertical-align: top; }
+  th { background: #FFF7E8; }
+  .tablewrap { overflow-x: auto; }
+  details { margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 8px 0; }
+  .all50 { columns: 2; column-gap: 24px; font-size: 15px; }
+  .all50 .grp { break-inside: avoid; margin-bottom: 4px; }
+  .all50 p { margin: 0 0 4px; }
+  .all50 h4 { margin: 14px 0 6px; }
+  footer { text-align: center; color: #5A606C; font-size: 14px; padding: 24px 12px 0; }
+  footer a { color: #0F766E; }
+  #selftest { white-space: pre-wrap; font-size: 13px; background: #111; color: #0f0; padding: 12px; border-radius: 8px; display: none; }
+  @media (max-width: 560px) {
+    h1 { font-size: 32px; }
+    .tagline { font-size: 17px; }
+    section.card { padding: 16px; }
+    .est { grid-template-columns: 1fr; }
+    .all50 { columns: 1; }
+    .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="mark">Proxy Picker</span>
+    <h1>Pick the right proxy in 60 seconds</h1>
+    <p class="tagline">Answer 3 quick questions. Get a proxy type, a shortlist of providers, and a cost estimate. Built for learners, with real prices from 2026 comparisons.</p>
+  </header>
+
+  <div class="notice"><strong>Prices change often, check before buying.</strong> Every price on this page was checked in Nov 2026 from public 2026 comparisons. Always confirm the current price on the provider site before you pay.</div>
+
+  <section class="card" id="quiz">
+    <h2>1. What is the job?</h2>
+    <p class="hint">Pick the one closest to what you want to do.</p>
+    <div class="opts" id="qUse">
+      <label class="opt"><input type="radio" name="use" value="ai"><b>AI data scraping</b><span>Collecting web data to train or feed AI models</span></label>
+      <label class="opt"><input type="radio" name="use" value="price"><b>Price monitoring</b><span>Checking prices on shops or travel sites</span></label>
+      <label class="opt"><input type="radio" name="use" value="geo"><b>Geo testing</b><span>Seeing a site the way visitors in one place see it</span></label>
+      <label class="opt"><input type="radio" name="use" value="sneaker"><b>Sneaker or ticket buying</b><span>High demand drops with strict bot checks</span></label>
+      <label class="opt"><input type="radio" name="use" value="browsing"><b>General browsing</b><span>Light everyday use, nothing strict</span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. What is your monthly budget?</h2>
+    <p class="hint">Be honest. Cheap picks can still do real work.</p>
+    <div class="opts" id="qBudget">
+      <label class="opt"><input type="radio" name="budget" value="under10"><b>Under $10</b><span>Learning or a tiny project</span></label>
+      <label class="opt"><input type="radio" name="budget" value="mid"><b>$10 to $50</b><span>A real side project</span></label>
+      <label class="opt"><input type="radio" name="budget" value="plus"><b>$50 plus</b><span>Production work, deeper coverage</span></label>
+      <label class="opt"><input type="radio" name="budget" value="pergb"><b>Per GB matters most</b><span>Sort by cheapest per GB</span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Which region matters most?</h2>
+    <p class="hint">Where should your traffic look like it comes from?</p>
+    <div class="opts" id="qRegion">
+      <label class="opt"><input type="radio" name="region" value="global"><b>Global</b><span>Many countries, no single focus</span></label>
+      <label class="opt"><input type="radio" name="region" value="china"><b>China</b><span>Chinese IPs, for Chinese sites</span></label>
+      <label class="opt"><input type="radio" name="region" value="us"><b>US</b><span>United States IPs</span></label>
+      <label class="opt"><input type="radio" name="region" value="europe"><b>Europe</b><span>European IPs</span></label>
+    </div>
+  </section>
+
+  <div class="center">
+    <button class="btn" id="showPick" type="button">Show my pick</button>
+    <p class="hint" id="pickError" style="color:#B42318; font-weight:700;"></p>
+  </div>
+
+  <section class="card" id="result" aria-live="polite">
+    <div class="pick" id="pickBox"></div>
+    <div class="why" id="whyBox"></div>
+    <h2>Your shortlist</h2>
+    <p class="hint">Providers from the verified top 50 list. Prices checked Nov 2026, check before buying.</p>
+    <div id="shortlist"></div>
+    <div class="center"><button class="btn ghost" id="startOver" type="button">Start over</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Cost estimator</h2>
+    <p class="hint">Pick a provider, enter your monthly traffic, see the estimate. Prices checked Nov 2026, check before buying.</p>
+    <div class="est">
+      <div>
+        <label for="estProvider">Provider</label>
+        <select id="estProvider"></select>
+      </div>
+      <div>
+        <label for="estGb">Traffic per month (GB)</label>
+        <input id="estGb" type="number" min="0" step="1" value="100" inputmode="numeric">
+      </div>
+    </div>
+    <button class="btn secondary" id="estBtn" type="button">Estimate cost</button>
+    <div class="estout" id="estOut"></div>
+    <p class="hint" style="margin-top:12px;">Tip: the Webshare free tier covers 1 GB a month on datacenter proxies, so small tests can cost $0. Volume pricing can cut the per GB rate a lot, for example Rayobyte drops to $0.70 per GB at volume. Check before buying.</p>
+  </section>
+
+  <section class="card">
+    <h2>Price guide</h2>
+    <p class="hint">Per GB prices from 2026 comparisons. Prices checked Nov 2026, check before buying.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Provider</th><th>Per GB price</th><th>Notes</th></tr></thead>
+      <tbody id="priceTable"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What each proxy type means</h2>
+    <div class="why">
+      <h3>Residential</h3>
+      <p>Real home connections. Hardest to detect, moderate speed, highest cost. Typical $1 to $8 per GB. Default for production AI crawlers. Check before buying.</p>
+    </div>
+    <div class="why">
+      <h3>Datacenter</h3>
+      <p>Cloud and hosting provider IPs. Very fast and cheapest per GB, typical $0.50 to $3 per GB, but easiest to flag because anti bot systems keep lists of known datacenter ranges. Right default for permissive targets like open docs, public archives and government portals. Check before buying.</p>
+    </div>
+    <div class="why">
+      <h3>ISP, static residential</h3>
+      <p>Real ISP IPs that stay static. Fast like datacenter, low detection, $1.50 to $5 per IP per month. Good when you need one stable address in one place. Check before buying.</p>
+    </div>
+    <div class="why">
+      <h3>Mobile</h3>
+      <p>Carrier IPs shared by thousands of real users. Highest trust scores and most expensive. Bright Data mobile is $8.40 per GB in one source. Use it when nothing else gets through. Check before buying.</p>
+    </div>
+    <p class="hint">What a proxy does not fix: browser fingerprinting and TLS fingerprinting, which check rendering behavior and handshake signature, not the IP. Behavior matters too: rotation every 2 to 3 requests plus staggered timing reads closer to organic traffic.</p>
+  </section>
+
+  <section class="card">
+    <h2>All 50 verified providers</h2>
+    <p class="hint">Names from 2026 comparisons, checked Nov 2026. 911proxy is defunct and not listed. Smartproxy is now Decodo and Luminati is now Bright Data, so they are not separate entries.</p>
+    <details open>
+      <summary>Show the full list</summary>
+      <div class="all50">
+        <div class="grp">
+        <h4>Enterprise</h4>
+        <p>Bright Data</p><p>Oxylabs</p><p>Zyte</p><p>NetNut</p><p>SOAX</p>
+        </div>
+        <div class="grp">
+        <h4>Value, mid market</h4>
+        <p>Decodo, formerly Smartproxy</p><p>ProxyEmpire</p><p>IPRoyal</p><p>Rayobyte</p><p>Infatica</p><p>Apify</p><p>ScraperAPI</p><p>Scrapingdog</p><p>Nimbleway</p><p>GeoSurf</p><p>Shifter</p><p>HydraProxy</p><p>Froxy</p><p>Byteful</p><p>Live Proxies</p>
+        </div>
+        <div class="grp">
+        <h4>Budget</h4>
+        <p>DataImpulse</p><p>Webshare</p><p>LunaProxy</p><p>Evomi</p><p>NodeMaven</p><p>Thordata</p><p>GeoNode</p><p>Proxy302</p><p>MarsProxies</p><p>PYPROXY</p><p>PacketStream</p><p>Storm Proxies</p>
+        </div>
+        <div class="grp">
+        <h4>Datacenter and static IP specialists</h4>
+        <p>MyPrivateProxy</p><p>BuyProxies</p><p>HighProxies</p><p>SSLPrivateProxy</p><p>Blazing SEO</p><p>ProxyGuys</p><p>LimeProxies</p><p>InstantProxies</p><p>SquidProxies</p><p>YourPrivateProxy</p><p>ProxyRack</p><p>Proxy-Seller</p><p>Proxy6</p><p>FineProxy</p><p>ProxyElite</p><p>AWMProxy</p><p>Microleaves</p><p>ProxyCrawl</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <p>Proxy Picker. A learning tool for picking a proxy. Prices checked Nov 2026, check before buying.</p>
+    <p>Free tier to try first: Webshare, 10 datacenter proxies and 1 GB a month, forever.</p>
+  </footer>
+
+  <pre id="selftest"></pre>
+</div>
+
+<script>
+"use strict";
+/* All prices below come only from the two verified files:
+   2026-11-19-top-50-proxy-providers.md and 2026-11-18-proxy-series.md.
+   Prices checked Nov 2026. Check before buying. */
+var PROVIDERS = [
+  { name: "Evomi",        types: ["residential"],               price: 0.49, label: "$0.49 per GB",            note: "Swiss provider, residential from $0.49 per GB, 99.9 percent success in an Oct 2026 benchmark of 12 providers.", china: false },
+  { name: "LunaProxy",    types: ["residential"],               price: 0.65, label: "$0.65 per GB",            note: "Residential from $0.65 per GB, 200M plus IPs.", china: false },
+  { name: "DataImpulse",  types: ["residential", "mobile", "datacenter"], price: 1.00, label: "$1 per GB",   note: "Pay as you go, traffic never expires, 90M plus pool. China in mobile and datacenter pools.", china: true },
+  { name: "Proxy302",     types: ["residential"],               price: 1.50, label: "$1.50 per GB",            note: "Rotating residential from $1.50 per GB.", china: false },
+  { name: "NodeMaven",    types: ["residential"],               price: 2.20, label: "$2.20 per GB",            note: "30M plus residential IPs, ranked number 1 in a June 2026 benchmark of 13 providers.", china: false },
+  { name: "Rayobyte",     types: ["residential", "datacenter"], price: 3.50, label: "$3.50 per GB",           note: "Down to $0.70 per GB at volume, datacenter heavy.", china: false },
+  { name: "ProxyEmpire",  types: ["residential", "mobile"],    price: 3.50, label: "$3.50 per GB",            note: "Down to $1.50 per GB at 1TB, 30M plus residential IPs. Best overall in China, 30 provinces, 191 cities.", china: true },
+  { name: "Webshare",     types: ["datacenter", "residential"], price: 3.50, label: "$3.50 per GB residential", note: "Free tier: 10 datacenter proxies and 1 GB a month, forever. Residential from $3.50 per GB. Carries China inventory.", china: true },
+  { name: "Infatica",     types: ["residential"],               price: 3.84, label: "$3.84 per GB in China",   note: "670,301 China IPs. Price shown is the China rate.", china: true },
+  { name: "Decodo",       types: ["residential", "datacenter"], price: 4.00, label: "$4 per GB",              note: "Formerly Smartproxy. Pay as you go, 3 day free trial, 100 MB. China rate $2.20 per GB in one comparison.", china: true },
+  { name: "NetNut",       types: ["residential", "isp"],       price: 5.00, label: "$5 per GB",               note: "Fast static residential.", china: false },
+  { name: "Oxylabs",      types: ["residential", "datacenter", "mobile"], price: 6.00, label: "$6 to $8 per GB", note: "175M plus IPs, 195 countries. China rate $4 to $6 per GB, 5M plus China IPs with city targeting.", china: true },
+  { name: "IPRoyal",      types: ["residential", "datacenter"], price: 7.35, label: "$7.35 per GB pay as you go", note: "$1.75 per GB at 10TB volume, traffic never expires. Carries China inventory.", china: true },
+  { name: "Bright Data",  types: ["residential", "datacenter", "mobile", "isp"], price: 8.00, label: "$8 per GB", note: "Promo $4 per GB, 400M plus monthly residential IPs, 195 countries. Deepest China pool, 1.2M plus confirmed Chinese residential IPs, $4.20 per GB in one comparison.", china: true },
+  { name: "SOAX",         types: ["residential", "mobile"],    price: null, label: "$90 per month",           note: "Flat monthly rate, not per GB. Precise geo and mobile targeting.", china: false },
+  { name: "Zyte",         types: ["residential", "datacenter"], price: null, label: "Price on request",       note: "Enterprise scraping platform.", china: false },
+  { name: "GeoSurf",      types: ["residential"],               price: null, label: "Price on request",       note: "Residential geo targeting.", china: false },
+  { name: "Shifter",      types: ["residential"],               price: null, label: "Price on request",       note: "Residential rotating proxies.", china: false },
+  { name: "HydraProxy",   types: ["residential", "datacenter"], price: null, label: "Price on request",       note: "Residential and datacenter pools.", china: false },
+  { name: "Froxy",        types: ["residential"],               price: null, label: "Price on request",       note: "Residential proxies.", china: false },
+  { name: "Byteful",      types: ["residential"],               price: null, label: "Price on request",       note: "Residential proxies.", china: false },
+  { name: "Live Proxies", types: ["datacenter"],               price: null, label: "Price on request",       note: "Datacenter proxies.", china: false },
+  { name: "Storm Proxies",types: ["datacenter", "residential"], price: null, label: "Price on request",       note: "Datacenter and residential proxies.", china: false }
+];
+
+var TYPES = {
+  residential: { name: "Residential", price: "Typical $1 to $8 per GB", desc: "Real home connections. Hardest to detect, moderate speed, highest cost. Default for production AI crawlers." },
+  datacenter:  { name: "Datacenter",  price: "Typical $0.50 to $3 per GB", desc: "Cloud and hosting provider IPs. Very fast and cheapest per GB, but easiest to flag because anti bot systems keep lists of known datacenter ranges." },
+  isp:         { name: "ISP, static residential", price: "$1.50 to $5 per IP per month", desc: "Real ISP IPs that stay static. Fast like datacenter, low detection. Good when you need one stable address in one place." },
+  mobile:      { name: "Mobile",      price: "Bright Data mobile $8.40 per GB in one source", desc: "Carrier IPs shared by thousands of real users. Highest trust scores and most expensive. Use it when nothing else gets through." }
+};
+
+var USE_CASES = {
+  ai:       { type: "residential", why: "AI scraping hits strict rate limits and blocks, so you need IPs that look like real homes." },
+  price:    { type: "datacenter",  why: "Price pages are usually permissive, so fast cheap datacenter IPs win. Switch to residential if you start seeing blocks." },
+  geo:      { type: "isp",         why: "Geo testing needs a stable address in one place, and ISP proxies stay put while looking like a real home connection." },
+  sneaker:  { type: "mobile",      why: "Sneaker and ticket sites run the strictest checks, so carrier IPs with the highest trust scores get through most often." },
+  browsing: { type: "datacenter",  why: "General browsing is light work, so cheap fast datacenter IPs are plenty." }
+};
+
+var BUDGET_NOTES = {
+  under10: "Budget under $10: start with the free tier or the cheapest per GB picks below.",
+  mid:     "Budget $10 to $50: the mid range picks below give you room to test without waste.",
+  plus:    "Budget $50 plus: you can afford the premium pools with the deepest coverage.",
+  pergb:   "Per GB matters most: the shortlist below is sorted cheapest first."
+};
+
+var REGION_NOTES = {
+  global: "Global pool: these providers cover many countries.",
+  china:  "China region: only providers with verified China inventory are listed below.",
+  us:     "US region: these providers cover the United States.",
+  europe: "Europe region: these providers cover Europe."
+};
+
+function byPrice(a, b) {
+  var pa = (a.price === null) ? 9999 : a.price;
+  var pb = (b.price === null) ? 9999 : b.price;
+  return pa - pb;
+}
+
+function recommend(useCase, budget, region) {
+  var rec = USE_CASES[useCase];
+  var type = rec.type;
+  var pool = PROVIDERS.filter(function (p) { return p.types.indexOf(type) !== -1; });
+  if (region === "china") pool = pool.filter(function (p) { return p.china; });
+  var shortlist = pool.slice();
+  if (budget === "under10") {
+    var cheap = shortlist.filter(function (p) { return p.price !== null && p.price <= 3.50; });
+    if (cheap.length >= 2) shortlist = cheap;
+  } else if (budget === "mid") {
+    var mid = shortlist.filter(function (p) { return p.price !== null && p.price <= 5; });
+    if (mid.length >= 2) shortlist = mid;
+  }
+  shortlist.sort(byPrice);
+  shortlist = shortlist.slice(0, 5);
+  if (shortlist.length < 3) {
+    var rest = PROVIDERS.filter(function (p) {
+      return shortlist.indexOf(p) === -1 && (region !== "china" || p.china);
+    }).sort(byPrice);
+    while (shortlist.length < 3 && rest.length) shortlist.push(rest.shift());
+    shortlist = shortlist.slice(0, 5);
+  }
+  return { type: type, why: rec.why, list: shortlist };
+}
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function fmtMoney(n) {
+  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function renderResult(useCase, budget, region) {
+  var r = recommend(useCase, budget, region);
+  var t = TYPES[r.type];
+  document.getElementById("pickBox").innerHTML =
+    "<h3>Your pick: " + esc(t.name) + "</h3>" +
+    "<div class=\"price\">" + esc(t.price) + " (check before buying)</div>" +
+    "<p>" + esc(t.desc) + "</p>";
+  document.getElementById("whyBox").innerHTML =
+    "<h3>Why this fits your answers</h3>" +
+    "<p>" + esc(r.why) + "</p>" +
+    "<p>" + esc(BUDGET_NOTES[budget]) + "</p>" +
+    "<p>" + esc(REGION_NOTES[region]) + "</p>";
+  var html = "";
+  r.list.forEach(function (p) {
+    html += "<div class=\"provider\"><h4>" + esc(p.name) + "</h4>" +
+      "<div class=\"pprice\">" + esc(p.label) + " (check before buying)</div>" +
+      "<div>" + p.types.map(function (ty) { return "<span class=\"tag\">" + esc(TYPES[ty].name) + "</span>"; }).join("") + "</div>" +
+      "<p>" + esc(p.note) + "</p></div>";
+  });
+  document.getElementById("shortlist").innerHTML = html;
+  var res = document.getElementById("result");
+  res.style.display = "block";
+  res.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function estimate(providerName, gb) {
+  var p = null;
+  PROVIDERS.forEach(function (x) { if (x.name === providerName) p = x; });
+  if (!p || p.price === null) return null;
+  return { provider: p, gb: gb, total: p.price * gb };
+}
+
+function getChecked(name) {
+  var els = document.getElementsByName(name);
+  for (var i = 0; i < els.length; i++) if (els[i].checked) return els[i].value;
+  return null;
+}
+
+document.getElementById("showPick").addEventListener("click", function () {
+  var u = getChecked("use"), b = getChecked("budget"), r = getChecked("region");
+  var err = document.getElementById("pickError");
+  if (!u || !b || !r) {
+    err.textContent = "Please answer all 3 questions first.";
+    return;
+  }
+  err.textContent = "";
+  renderResult(u, b, r);
+});
+
+document.getElementById("startOver").addEventListener("click", function () {
+  var els = document.querySelectorAll("input[type=radio]");
+  for (var i = 0; i < els.length; i++) els[i].checked = false;
+  document.getElementById("result").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+(function buildEstimator() {
+  var sel = document.getElementById("estProvider");
+  PROVIDERS.filter(function (p) { return p.price !== null; }).sort(byPrice).forEach(function (p) {
+    var o = document.createElement("option");
+    o.value = p.name;
+    o.textContent = p.name + " " + p.label;
+    sel.appendChild(o);
+  });
+  sel.value = "DataImpulse";
+})();
+
+document.getElementById("estBtn").addEventListener("click", function () {
+  var gb = parseFloat(document.getElementById("estGb").value);
+  var out = document.getElementById("estOut");
+  if (isNaN(gb) || gb < 0) {
+    out.style.display = "block";
+    out.innerHTML = "Enter a number of GB, 0 or more.";
+    return;
+  }
+  var e = estimate(document.getElementById("estProvider").value, gb);
+  if (!e) {
+    out.style.display = "block";
+    out.innerHTML = "This provider has no per GB price listed. Check before buying.";
+    return;
+  }
+  out.style.display = "block";
+  out.innerHTML = "<strong>" + fmtMoney(e.total) + "</strong> for " + esc(String(gb)) + " GB with " + esc(e.provider.name) +
+    " at " + esc(e.provider.label) + ". Prices checked Nov 2026, check before buying.";
+});
+
+(function buildPriceTable() {
+  var tb = document.getElementById("priceTable");
+  var rows = PROVIDERS.filter(function (p) { return p.price !== null; }).sort(byPrice);
+  var html = "";
+  rows.forEach(function (p) {
+    html += "<tr><td><strong>" + esc(p.name) + "</strong></td><td>" + esc(p.label) + "</td><td>" + esc(p.note) + " Check before buying.</td></tr>";
+  });
+  html += "<tr><td><strong>SOAX</strong></td><td>$90 per month</td><td>Flat monthly rate, not per GB. Precise geo and mobile targeting. Check before buying.</td></tr>";
+  html += "<tr><td><strong>Webshare free tier</strong></td><td>$0</td><td>10 datacenter proxies and 1 GB a month, forever. Check before buying.</td></tr>";
+  tb.innerHTML = html;
+})();
+
+/* Self test hook: open index.html#selftest in a headless browser and read the
+   #selftest block. Runs every use case x budget x region combo plus estimator math. */
+if (window.location.hash === "#selftest") {
+  var lines = [];
+  var combos = 0, bad = 0;
+  ["ai", "price", "geo", "sneaker", "browsing"].forEach(function (u) {
+    ["under10", "mid", "plus", "pergb"].forEach(function (b) {
+      ["global", "china", "us", "europe"].forEach(function (rg) {
+        combos++;
+        var r = recommend(u, b, rg);
+        if (!r.type || r.list.length < 3 || r.list.length > 5) { bad++; lines.push("BAD " + u + " " + b + " " + rg + " list=" + r.list.length); }
+        if (rg === "china") {
+          var nonChina = r.list.filter(function (p) { return !p.china; });
+          if (nonChina.length) { bad++; lines.push("BAD china leak " + u + " " + b + ": " + nonChina.map(function (p) { return p.name; }).join(", ")); }
+        }
+      });
+    });
+  });
+  var e1 = estimate("DataImpulse", 100);
+  lines.push("estimator 100 GB DataImpulse = " + (e1 ? e1.total : "null") + " (expect 100)");
+  if (!e1 || e1.total !== 100) bad++;
+  var e2 = estimate("Evomi", 10);
+  lines.push("estimator 10 GB Evomi = " + (e2 ? e2.total : "null") + " (expect 4.9)");
+  if (!e2 || Math.abs(e2.total - 4.9) > 0.001) bad++;
+  var e3 = estimate("Bright Data", 50);
+  lines.push("estimator 50 GB Bright Data = " + (e3 ? e3.total : "null") + " (expect 400)");
+  if (!e3 || e3.total !== 400) bad++;
+  lines.push("overflow: scrollWidth=" + document.documentElement.scrollWidth + " innerWidth=" + window.innerWidth);
+  if (document.documentElement.scrollWidth > window.innerWidth + 1) bad++;
+  lines.push("combos=" + combos + " bad=" + bad);
+  lines.push(bad === 0 ? "SELFTEST PASS" : "SELFTEST FAIL");
+  var st = document.getElementById("selftest");
+  st.style.display = "block";
+  st.textContent = lines.join("\n");
+  document.title = bad === 0 ? "SELFTEST PASS" : "SELFTEST FAIL";
+}
+</script>
+</body>
+</html>
